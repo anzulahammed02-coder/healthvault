@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - hv_data:/data        # database + encrypted files
+    expose:
+      - "8000"                # reachable only through Caddy, never directly from the internet
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data     # holds your automatically issued HTTPS certificates
+      - caddy_config:/config
+    depends_on:
+      - app
+volumes:
+  hv_data:
+  caddy_data:
+  caddy_config:
